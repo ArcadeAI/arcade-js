@@ -8,7 +8,8 @@ const client = new Arcade({
 });
 
 describe('resource scheduled', () => {
-  test('list', async () => {
+  // The Engine API no longer serves this endpoint, so the mock server built from its public spec can't either.
+  test.skip('list', async () => {
     const responsePromise = client.tools.scheduled.list();
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);
@@ -26,7 +27,8 @@ describe('resource scheduled', () => {
     ).rejects.toThrow(Arcade.NotFoundError);
   });
 
-  test('get', async () => {
+  // The Engine API no longer serves this endpoint, so the mock server built from its public spec can't either.
+  test.skip('get', async () => {
     const responsePromise = client.tools.scheduled.get('id');
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);

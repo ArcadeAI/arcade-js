@@ -11,7 +11,7 @@ export class Secrets extends APIResource {
    * Create or update a secret
    */
   create(secretKey: string, body: SecretCreateParams, options?: RequestOptions): APIPromise<SecretResponse> {
-    return this._client.post(path`/v1/admin/secrets/${secretKey}`, { body, ...options });
+    return this._client.put(path`/v1/admin/secrets/${secretKey}`, { body, ...options });
   }
 
   /**

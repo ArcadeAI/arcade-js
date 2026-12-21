@@ -8,7 +8,8 @@ const client = new Arcade({
 });
 
 describe('resource completions', () => {
-  test('create', async () => {
+  // The Engine API no longer serves this endpoint, so the mock server built from its public spec can't either.
+  test.skip('create', async () => {
     const responsePromise = client.chat.completions.create({});
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);
