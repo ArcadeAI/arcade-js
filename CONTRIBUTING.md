@@ -99,9 +99,9 @@ the changes aren't made through the automated pipeline, you may want to make rel
 
 ### Publish with a GitHub workflow
 
-You can release to package managers by using [the `Publish NPM` GitHub action](https://www.github.com/ArcadeAI/arcade-js/actions/workflows/publish-npm.yml). This requires a setup organization or repository secret to be set up.
+You can release to package managers by using [the `Publish NPM` GitHub action](https://www.github.com/ArcadeAI/arcade-js/actions/workflows/publish-npm.yml). It authenticates with npm trusted publishing (OIDC), so no npm token secret is needed; the package's trusted publisher on npmjs.com must name this repository and `publish-npm.yml`.
 
 ### Publish manually
 
-If you need to manually release a package, you can run the `bin/publish-npm` script with an `NPM_TOKEN` set on
-the environment.
+Prefer re-running the `Publish NPM` workflow. If you must publish from a laptop, run `pnpm build`, then
+`npm publish` from `dist/` while logged in to npm (`npm login`) as a package maintainer.

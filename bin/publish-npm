@@ -2,8 +2,6 @@
 
 set -eux
 
-npm config set '//registry.npmjs.org/:_authToken' "$NPM_TOKEN"
-
 pnpm build
 cd dist
 
@@ -57,5 +55,7 @@ else
   TAG="latest"
 fi
 
-# Publish with the appropriate tag
-pnpm publish --no-git-checks --tag "$TAG"
+# Publish with the appropriate tag.
+# npm (not pnpm) publishes so npm trusted publishing (OIDC) can authenticate; see
+# .github/workflows/publish-npm.yml.
+npm publish --provenance --tag "$TAG"
