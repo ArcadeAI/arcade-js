@@ -620,13 +620,17 @@ export class Arcade {
       }
     }
 
-    // If the API asks us to wait a certain amount of time, just do what it
-    // says, but otherwise calculate a default
-    if (timeoutMillis === undefined) {
+    // If the API asks us to wait a reasonable amount of time (at most a minute),
+    // just do what it says, but otherwise calculate a default. The header is
+    // server-controlled, so a negative, unparseable or huge value is ignored.
+    if (!(timeoutMillis && 0 < timeoutMillis && timeoutMillis <= 60 * 1000)) {
       const maxRetries = options.maxRetries ?? this.maxRetries;
       timeoutMillis = this.calculateDefaultRetryTimeoutMillis(retriesRemaining, maxRetries);
     }
-    await sleep(timeoutMillis);
+    await sleep(timeoutMillis, options.signal);
+    if (options.signal?.aborted) {
+      throw new Errors.APIUserAbortError();
+    }
 
     return this.makeRequest(options, retriesRemaining - 1, requestLogID);
   }

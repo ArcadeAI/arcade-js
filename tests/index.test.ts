@@ -776,4 +776,46 @@ describe('retries', () => {
     ).toEqual(JSON.stringify({ a: 1 }));
     expect(count).toEqual(3);
   });
+
+  test.each([
+    ['Retry-After', '86400'],
+    ['Retry-After', '1e30'],
+    ['Retry-After', '-5'],
+    ['Retry-After-Ms', '86400000'],
+  ])('ignores an unreasonable %s: %s and uses the default backoff', async (header, value) => {
+    let count = 0;
+    const testFetch = async (): Promise<Response> => {
+      if (count++ === 0) {
+        return new Response(undefined, { status: 429, headers: { [header]: value } });
+      }
+      return new Response(JSON.stringify({ a: 1 }), { headers: { 'Content-Type': 'application/json' } });
+    };
+    const client = new Arcade({ apiKey: 'My API Key', fetch: testFetch });
+
+    const start = Date.now();
+    expect(await client.request({ path: '/foo', method: 'get' })).toEqual({ a: 1 });
+    const elapsed = Date.now() - start;
+    // The first default backoff is 375ms to 500ms.
+    expect(elapsed).toBeGreaterThan(300);
+    expect(elapsed).toBeLessThan(3000);
+    expect(count).toEqual(2);
+  });
+
+  test('aborting during the retry wait rejects right away', async () => {
+    let count = 0;
+    const testFetch = async (): Promise<Response> => {
+      count++;
+      return new Response(undefined, { status: 429, headers: { 'Retry-After': '30' } });
+    };
+    const client = new Arcade({ apiKey: 'My API Key', fetch: testFetch });
+    const controller = new AbortController();
+
+    const start = Date.now();
+    setTimeout(() => controller.abort(), 50);
+    await expect(client.request({ path: '/foo', method: 'get', signal: controller.signal })).rejects.toThrow(
+      APIUserAbortError,
+    );
+    expect(Date.now() - start).toBeLessThan(3000);
+    expect(count).toEqual(1);
+  });
 });
