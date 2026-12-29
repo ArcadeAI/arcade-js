@@ -1,4 +1,5 @@
-# This workflow is triggered when a GitHub release is created.
+# This workflow is triggered when a version bump lands on main (src/version.ts changes),
+# or when a GitHub release is created.
 # It can also be run manually to re-publish to NPM in case it failed for some reason.
 # You can run this workflow by navigating to https://www.github.com/ArcadeAI/arcade-js/actions/workflows/publish-npm.yml
 #
@@ -9,6 +10,10 @@
 name: Publish NPM
 on:
   workflow_dispatch:
+
+  push:
+    branches: [main]
+    paths: ['src/version.ts']
 
   release:
     types: [published]
