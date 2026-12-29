@@ -600,6 +600,10 @@ export class Arcade {
   ): Promise<APIResponseProps> {
     let timeoutMillis: number | undefined;
 
+    // The headers are server-controlled, so a negative, unparseable or huge (over a minute) value is ignored.
+    const isReasonable = (millis: number | undefined): millis is number =>
+      millis !== undefined && 0 < millis && millis <= 60 * 1000;
+
     // Note the `retry-after-ms` header may not be standard, but is a good idea and we'd like proactive support for it.
     const retryAfterMillisHeader = responseHeaders?.get('retry-after-ms');
     if (retryAfterMillisHeader) {
@@ -611,7 +615,7 @@ export class Arcade {
 
     // About the Retry-After header: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Retry-After
     const retryAfterHeader = responseHeaders?.get('retry-after');
-    if (retryAfterHeader && !timeoutMillis) {
+    if (retryAfterHeader && !isReasonable(timeoutMillis)) {
       const timeoutSeconds = parseFloat(retryAfterHeader);
       if (!Number.isNaN(timeoutSeconds)) {
         timeoutMillis = timeoutSeconds * 1000;
@@ -620,10 +624,9 @@ export class Arcade {
       }
     }
 
-    // If the API asks us to wait a reasonable amount of time (at most a minute),
-    // just do what it says, but otherwise calculate a default. The header is
-    // server-controlled, so a negative, unparseable or huge value is ignored.
-    if (!(timeoutMillis && 0 < timeoutMillis && timeoutMillis <= 60 * 1000)) {
+    // If the API asks us to wait a reasonable amount of time, just do what it says,
+    // but otherwise calculate a default.
+    if (!isReasonable(timeoutMillis)) {
       const maxRetries = options.maxRetries ?? this.maxRetries;
       timeoutMillis = this.calculateDefaultRetryTimeoutMillis(retriesRemaining, maxRetries);
     }

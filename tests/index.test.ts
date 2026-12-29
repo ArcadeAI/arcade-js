@@ -801,6 +801,31 @@ describe('retries', () => {
     expect(count).toEqual(2);
   });
 
+  test.each(['-5', '0', 'Infinity', '86400000'])(
+    'falls back to Retry-After when Retry-After-Ms is %s',
+    async (retryAfterMs) => {
+      let count = 0;
+      const testFetch = async (): Promise<Response> => {
+        if (count++ === 0) {
+          return new Response(undefined, {
+            status: 429,
+            headers: { 'Retry-After-Ms': retryAfterMs, 'Retry-After': '1' },
+          });
+        }
+        return new Response(JSON.stringify({ a: 1 }), { headers: { 'Content-Type': 'application/json' } });
+      };
+      const client = new Arcade({ apiKey: 'My API Key', fetch: testFetch });
+
+      const start = Date.now();
+      expect(await client.request({ path: '/foo', method: 'get' })).toEqual({ a: 1 });
+      const elapsed = Date.now() - start;
+      // The first default backoff is at most 500ms, so a longer wait came from Retry-After.
+      expect(elapsed).toBeGreaterThan(900);
+      expect(elapsed).toBeLessThan(3000);
+      expect(count).toEqual(2);
+    },
+  );
+
   test('aborting during the retry wait rejects right away', async () => {
     let count = 0;
     const testFetch = async (): Promise<Response> => {
