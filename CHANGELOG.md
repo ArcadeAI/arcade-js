@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.3 (2026-12-29)
+
+Full Changelog: [8e7c1b0...v2.4.3](https://github.com/ArcadeAI/arcade-js/compare/8e7c1b0b66bd10a7c94f671aa416cd25bb783d5c...v2.4.3)
+
+### Bug Fixes
+
+* **client:** cap Retry-After waits and let abort interrupt them ([#171](https://github.com/ArcadeAI/arcade-js/issues/171)) ([559df87](https://github.com/ArcadeAI/arcade-js/commit/559df87baf36640d55468635adf71ba8140733de))
+
 ## 2.4.1 (2026-04-21)
 
 Full Changelog: [v2.4.0...v2.4.1](https://github.com/ArcadeAI/arcade-js/compare/v2.4.0...v2.4.1)
